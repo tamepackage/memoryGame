@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Memory Game – All Questions</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+
+    .container {
+      display: flex;
+      
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .card {
+      width: 250px;
+      background-color: #fff;
+      border-radius: 10px;
+      border: none;
+      box-shadow: 0 0.46875rem 2.1875rem rgba(90, 97, 105, 0.1),
+                  0 0.9375rem 1.40625rem rgba(90, 97, 105, 0.1),
+                  0 0.25rem 0.53125rem rgba(90, 97, 105, 0.12),
+                  0 0.125rem 0.1875rem rgba(90, 97, 105, 0.1);
+      padding: 20px;
+      color: white;
+      position: relative;
+    }
+
+    .card-icon {
+      font-size: 60px;
+      opacity: 0.2;
+      position: absolute;
+      right: 10px;
+      top: 10px;
+    }
+
+    .card h5 {
+      margin: 0;
+    }
+
+    .number {
+      font-size: 2em;
+      margin: 10px 0;
+    }
+
+    .l-bg-cherry {
+      background: linear-gradient(to right, #493240, #f09);
+    }
+
+    .l-bg-blue-dark {
+      background: linear-gradient(to right, #373b44, #4286f4);
+    }
+
+    .l-bg-green-dark {
+      background: linear-gradient(to right, #0a504a, #38ef7d);
+    }
+
+    .l-bg-orange-dark {
+      background: linear-gradient(to right, #a86008, #ffba56);
+    }
+
+    #question, #result {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    input {
+      padding: 5px;
+      font-size: 1em;
+    }
+
+    button {
+      padding: 5px 10px;
+      margin-left: 10px;
+      font-size: 1em;
+    }
+  </style>
+</head>
+<body>
+
+<h2 style="text-align:center">Memory Game</h2>
+
+<div class="container" id="card-container"></div>
+
+<div id="question"></div>
+<div style="text-align:center; margin-top:10px;">
+  <input type="text" id="answerInput" placeholder="Your answer..." style="display:none;" />
+  <button onclick="checkAnswer()" style="display:none;" id="submitBtn">Submit</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+  const cards = [
+    { color: 'l-bg-cherry', icon: 'fa-shopping-cart', label: 'Orders' },
+    { color: 'l-bg-blue-dark', icon: 'fa-users', label: 'Customers' },
+    { color: 'l-bg-green-dark', icon: 'fa-ticket-alt', label: 'Tickets' },
+    { color: 'l-bg-orange-dark', icon: 'fa-dollar-sign', label: 'Revenue' }
+  ];
+
+  let cardNumbers = {};
+  let userAnswers = [];
+  let currentQuestionIndex = 0;
+
+  function generateNumber() {
+    return Math.floor(Math.random() * 90 + 10); // 4-digit number
+  }
+
+  function createCards() {
+    const container = document.getElementById('card-container');
+    container.innerHTML = '';
+
+    cards.forEach((card, i) => {
+      const num = generateNumber();
+      cardNumbers[card.label] = num;
+
+      const div = document.createElement('div');
+      div.className = `card ${card.color}`;
+      div.innerHTML = `
+        <div class="card-icon"><i class="fas ${card.icon}"></i></div>
+        <h5>${card.label}</h5>
+        <div class="number" id="num-${i}">${num}</div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function hideNumbers() {
+    cards.forEach((_, i) => {
+      document.getElementById(`num-${i}`).textContent = '???';
+    });
+  }
+
+  function askNextQuestion() {
+    if (currentQuestionIndex >= cards.length) {
+      showFinalResult();
+      return;
+    }
+
+    const currentCard = cards[currentQuestionIndex];
+    document.getElementById('question').textContent = `What was the number on the "${currentCard.label}" card?`;
+    document.getElementById('answerInput').value = '';
+    document.getElementById('answerInput').style.display = 'inline';
+    document.getElementById('submitBtn').style.display = 'inline';
+  }
+
+  function checkAnswer() {
+    const input = document.getElementById('answerInput').value.trim();
+    const correct = cardNumbers[cards[currentQuestionIndex].label].toString();
+    userAnswers.push({ expected: correct, given: input });
+    currentQuestionIndex++;
+    askNextQuestion();
+  }
+
+  function showFinalResult() {
+    let correctCount = 0;
+    let output = '<h3>Results:</h3><ul>';
+    userAnswers.forEach((ans, index) => {
+      const isCorrect = ans.given === ans.expected;
+      if (isCorrect) correctCount++;
+      output += `<li>${cards[index].label}: You answered <strong>${ans.given}</strong> – ${isCorrect ? '<span style="color:green">Correct</span>' : `<span style="color:red">Wrong (was ${ans.expected})</span>`}</li>`;
+    });
+    output += `</ul><h4>You got ${correctCount} out of 4 correct.</h4>`;
+
+    document.getElementById('result').innerHTML = output;
+    document.getElementById('question').style.display = 'none';
+    document.getElementById('answerInput').style.display = 'none';
+    document.getElementById('submitBtn').style.display = 'none';
+  }
+
+  // Start Game
+  createCards();
+  setTimeout(() => {
+    hideNumbers();
+    askNextQuestion();
+  }, 5000);
+</script>
+
+</body>
+</html>
+
